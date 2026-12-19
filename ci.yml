@@ -1,0 +1,19 @@
+name: CI - Docker DooD check
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  docker-check:
+    runs-on: [self-hosted, linux, docker-dood]
+    steps:
+      - name: Docker info
+        run: docker info
+
+      - name: Docker build
+        run: |
+          printf 'FROM alpine:3.20\nCMD ["echo","DooD OK"]\n' | docker build -t quickbite-test -
+
+      - name: Docker run
+        run: docker run --rm quickbite-test

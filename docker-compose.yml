@@ -1,0 +1,22 @@
+services:
+  runner:
+    image: myoung34/github-runner:latest
+    container_name: quickbite-runner
+    restart: always
+    environment:
+      REPO_URL: ${REPO_URL}
+      ACCESS_TOKEN: ${ACCESS_TOKEN}
+      RUNNER_NAME: quickbite-runner-01
+      RUNNER_SCOPE: repo
+      RUNNER_WORKDIR: /tmp/github-runner-quickbite
+      LABELS: self-hosted,linux,docker-dood
+      EPHEMERAL: "false"
+      DISABLE_AUTO_UPDATE: "true"
+    # Cấp quyền truy cập group docker của máy host (lấy GID bằng: getent group docker | cut -d: -f3)
+    group_add:
+      - "${DOCKER_GID:-999}"
+    volumes:
+      # DooD: chia sẻ Docker socket của máy host vào container Runner
+      - /var/run/docker.sock:/var/run/docker.sock
+      # Workdir phải trùng đường dẫn giữa host và container để bind-mount trong job hoạt động đúng
+      - /tmp/github-runner-quickbite:/tmp/github-runner-quickbite
